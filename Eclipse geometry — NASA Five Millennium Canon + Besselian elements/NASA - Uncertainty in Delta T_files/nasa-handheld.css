@@ -1,0 +1,6 @@
+/* NASA Eclipse Web Site -- nasa-handheld.css (Phase-0 refresh)
+ *
+ * Intentionally empty. The media="handheld" type is dead; responsive rules live in
+ * @media blocks inside the screen stylesheets (nasa-modified.css). This file exists
+ * only to keep header.js's five-<link> contract unchanged.
+ */

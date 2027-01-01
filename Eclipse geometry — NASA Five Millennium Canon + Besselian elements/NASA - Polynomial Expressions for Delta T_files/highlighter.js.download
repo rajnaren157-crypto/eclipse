@@ -1,0 +1,45 @@
+/* NASA Eclipse Web Site -- active-nav highlighter (Phase-0 refresh, ADR-010)
+ *
+ * CONTRACT (unchanged): writes an opening <div id="paper<N>on"> (or "paperw<N>on" when
+ * the page has a #widetxt element) as its ONLY output. 1,979 pages load this file before
+ * navbar.js; the CSS keys `#paper<N>on #menu ul li.<N> a` off that wrapper id to mark the
+ * current section. The div is closed by the page, not here -- do not "fix" that.
+ *
+ * WHAT CHANGED AND WHY.  The map below had drifted out of step with the navigation:
+ *
+ *   - phase2001gmt.html emitted `sixon`, but Moon Phases is nav item FIVE (the legacy
+ *     navbar.js had `li.six` commented out). Result: the Moon Phases tab has never
+ *     highlighted on its own page. Now emits `fiveon`.
+ *   - TYPE.html emitted `fiveon`, which would have highlighted Moon Phases. The
+ *     "12-Year Ephemeris" nav item was removed long ago; TYPE.html is still reachable
+ *     from body content on four pages, it is simply not a nav section. Mapping dropped.
+ *   - resource.html had no mapping because Resources was not in the nav. It is now
+ *     item SIX (ADR-010), so it maps to `sixon`.
+ *
+ * The order below is the order in navbar.js. Keep them in step: an entry here with no
+ * matching li.<N> silently highlights nothing, which is exactly how the Moon Phases bug
+ * survived unnoticed for years.
+ */
+
+var filename = document.URL;
+var filenames = filename.split('/');
+var taglength = filenames.length - 1;
+var page = filenames[taglength].split('?')[0].split('#')[0];
+var tagaugment = '';
+
+/* nav position -> page filename (see navbar.js) */
+if (page == 'eclipse.html')        { tagaugment = 'oneon';   }  /* 1 Home          */
+if (page == 'solar.html')          { tagaugment = 'twoon';   }  /* 2 Solar Eclipses */
+if (page == 'lunar.html')          { tagaugment = 'threeon'; }  /* 3 Lunar Eclipses */
+if (page == 'transit.html')        { tagaugment = 'fouron';  }  /* 4 Transits      */
+if (page == 'phase2001gmt.html')   { tagaugment = 'fiveon';  }  /* 5 Moon Phases   */
+if (page == 'resource.html')       { tagaugment = 'sixon';   }  /* 6 Resources     */
+
+var txttable = document.getElementById('widetxt');
+
+if (txttable != null) { // could use txttable.innerHTML
+   document.write('<div id="paperw' + tagaugment + '">');
+}
+else {
+   document.write('<div id="paper' + tagaugment + '">');
+}
