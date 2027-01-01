@@ -1,0 +1,440 @@
+/* NASA Eclipse Web Site -- nasa-modified.css (Phase-0 respectful refresh, DRAFT pending gate R1)
+ *
+ * Chrome + layout + data tables + responsive rules. Replaces the 2004-era fixed
+ * 730px/750px layout with a fluid max-width layout. Every ID/class below is emitted by
+ * the (also rewritten) header/navbar/footer JS or by highlighter.js -- names are
+ * contracts and must not change (see docs/specs/mechanism-spec.md).
+ */
+
+/* ---------- page frame ---------- */
+
+/* legacy: body { min-width: 750px } -- deliberately gone */
+
+/* highlighter.js wrapper (#paper, #paperoneon, ... #paperweighton) */
+div[id^="paper"] { width: 100%; }
+
+#contentwrapper {
+  max-width: var(--ec-maxw-page);
+  margin-inline: auto;
+  padding-inline: var(--ec-space-4);
+  box-sizing: border-box;
+}
+#singlecolumn { width: 100%; }
+.clear { clear: both; }
+
+/* Skip-navigation link: visually hidden until keyboard focus (was display-none-ish) */
+.hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.hidden a:focus {
+  position: fixed;
+  top: .5rem; left: .5rem;
+  width: auto; height: auto;
+  clip: auto;
+  background: var(--ec-paper);
+  color: var(--ec-red);
+  padding: var(--ec-space-2) var(--ec-space-4);
+  z-index: 10;
+  outline: 2px solid var(--ec-red);
+}
+
+/* ---------- top image band (ADR-018) ---------- */
+
+/* Full-bleed strip above the masthead. The source is 2400x475 (5:1); the band is
+ * height-capped and the image covers, so the diamond ring stays centred as the viewport
+ * narrows instead of the whole frame shrinking to a sliver. */
+#topbanner {
+  width: 100%;
+  margin: 0 0 var(--ec-space-4);
+  background: #000;          /* matches the photograph's field, so any rounding gap on
+                              * odd viewport widths is invisible rather than a white seam */
+  line-height: 0;            /* kills the inline-image descender gap under the band */
+}
+/* The source is already cropped to 5:1 with the ring composed in it, so it scales at its
+ * natural aspect rather than being re-cropped. An earlier `object-fit: cover` with a
+ * fixed height cropped the crop and cut the top off the diamond ring. */
+#topbanner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;               /* main.css caps images at 100%; this one is full-bleed */
+}
+
+/* ---------- NASA header ---------- */
+
+#nasahead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* flex-start, not space-between: the insignia and the site title stay together on the
+   * left, and #nasaheadlinks is pushed right by its own margin-left:auto. With
+   * space-between a three-item row would centre the title instead. */
+  justify-content: flex-start;
+  gap: var(--ec-space-2) var(--ec-space-4);
+  max-width: var(--ec-maxw-page);
+  margin-inline: auto;
+  padding: var(--ec-space-2) var(--ec-space-4);
+  box-sizing: border-box;
+}
+#nasahead img { max-width: 100%; height: auto; }
+
+/* Masthead insignia (ADR-007, doubled in ADR-011). With the banner removed this is the
+ * only brand mark. The asset is the NASA meatball at a 110x92 viewBox; height-capped so
+ * it scales cleanly and the intrinsic ratio computes the width. width/height attributes
+ * stay on the element to reserve space and avoid layout shift while the SVG loads. */
+:root { --ec-insignia-h: clamp(5.5rem, 14vw, 7.5rem); }
+#nasahead #nasainsignia {
+  height: var(--ec-insignia-h);
+  width: auto;
+  max-width: 100%;
+}
+#nasaheadlinks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-space-1) var(--ec-space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--ec-fs--1);
+}
+#nasaheadlinks li { list-style: none; }
+#nasaheadlinks a { text-decoration: none; }
+#nasaheadlinks a:hover { text-decoration: underline; }
+
+/* ---------- site title (ADR-008) ---------- */
+
+/* Sits on the masthead flex row, directly after the insignia. #nasaheadlinks takes
+ * margin-left:auto (see above) so the title stays beside the logo instead of being
+ * centred by space-between. align-items:center on #nasahead shares the baseline
+ * across insignia, title, and the top-right links. */
+/* The title fills the row beside the insignia and centres within it. The ::after spacer
+ * on #nasahead mirrors the insignia's rendered width, so "centre of the remaining space"
+ * and "centre of the page" are the same point -- without it a left-hand logo would push
+ * the title measurably right of centre. Width = height x 110/92, the meatball's aspect.
+ * (ADR-011; supersedes the ADR-008 rule that aligned the title to a nav cell.) */
+#sitetitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+#nasahead::after {
+  content: "";
+  flex: 0 0 calc(var(--ec-insignia-h) * 110 / 92);
+}
+@media (max-width: 640px) {
+  /* Nav reflows and the masthead centres as a group; the spacer would only add a stray
+   * empty flex line. */
+  #nasahead::after { display: none; }
+}
+#sitetitle a {
+  display: inline-block;
+  color: var(--ec-ink);
+  /* Doubled from the ADR-008 size (clamp(1.266rem, 2.4vw, 1.6rem)) -- ADR-011. */
+  font-size: clamp(2.532rem, 4.8vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#sitetitle a:hover, #sitetitle a:focus { color: var(--ec-red); text-decoration: none; }
+#sitetitle a:focus-visible { outline: 2px solid var(--ec-red); outline-offset: 3px; }
+
+/* ---------- primary + footer nav (same structure, flexed) ---------- */
+
+#menu, #footmenu {
+  max-width: var(--ec-maxw-page);
+  margin-inline: auto;
+  padding-inline: var(--ec-space-4);
+  box-sizing: border-box;
+}
+#menu ul, #footmenu ul {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ec-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#menu ul li, #footmenu ul li {
+  flex: 1 1 9rem;
+  margin: 0;
+}
+#menu ul li a, #footmenu ul li a {
+  display: block;
+  text-align: center;
+  padding: var(--ec-space-3) var(--ec-space-2);
+  background: var(--ec-surface);
+  color: var(--ec-ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: var(--ec-fs--1);
+  letter-spacing: .02em;
+  border-right: 1px solid var(--ec-border);
+}
+/* Last cell carries no divider. Resources is now item six (ADR-010); #footmenu is no
+ * longer emitted (ADR-008) but its selector is harmless and kept for the shared block. */
+#menu ul li.six a, #footmenu ul li.five a { border-right: 0; }
+#menu ul li a:hover, #footmenu ul li a:hover,
+#menu ul li a:focus, #footmenu ul li a:focus {
+  background: var(--ec-red);
+  color: #fff;
+}
+#menu ul li a span, #footmenu ul li a span { display: inline-block; }
+
+/* Active-section state -- highlighter.js wrapper id keys these (contract) */
+#paperoneon #menu ul li.one a, #papertwoon #menu ul li.two a,
+#paperthreeon #menu ul li.three a, #paperfouron #menu ul li.four a,
+#paperfiveon #menu ul li.five a, #papersixon #menu ul li.six a,
+#papersevenon #menu ul li.seven a, #papereighton #menu ul li.eight a,
+#paperwoneon #menu ul li.one a, #paperwtwoon #menu ul li.two a,
+#paperwthreeon #menu ul li.three a, #paperwfouron #menu ul li.four a,
+#paperwfiveon #menu ul li.five a, #paperwsixon #menu ul li.six a,
+#paperwsevenon #menu ul li.seven a, #paperweighton #menu ul li.eight a {
+  background: var(--ec-red);
+  color: #fff;
+}
+
+/* Secondary nav (#menu2, li#oneb..#fourb) -- fixed widths become flex */
+#menu2 { max-width: var(--ec-maxw-page); margin-inline: auto; padding-inline: var(--ec-space-4); box-sizing: border-box; }
+#menu2 ul {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0; padding: 0;
+  border: 1px solid var(--ec-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#menu2 ul li { flex: 1 1 10rem; margin: 0; }
+#menu2 ul li a {
+  display: block;
+  text-align: center;
+  padding: var(--ec-space-2);
+  background: var(--ec-surface);
+  color: var(--ec-ink);
+  text-decoration: none;
+  font-size: var(--ec-fs--1);
+  border-right: 1px solid var(--ec-border);
+}
+#menu2 ul li a:hover, #menu2 ul li a:focus { background: var(--ec-red); color: #fff; }
+div.onebon #menu2 ul li#oneb a, div.twobon #menu2 ul li#twob a,
+div.threebon #menu2 ul li#threeb a, div.fourbon #menu2 ul li#fourb a,
+div.fivebon #menu2 ul li#fiveb a, div.sixbon #menu2 ul li#sixb a,
+div.sevenbon #menu2 ul li#sevenb a, div.eightbon #menu2 ul li#eightb a,
+div.ninebon #menu2 ul li#nineb a, div.tenbon #menu2 ul li#tenb a {
+  background: var(--ec-red);
+  color: #fff;
+}
+
+/* ---------- banner ---------- */
+
+#headimage {
+  max-width: var(--ec-maxw-page);
+  margin-inline: auto;
+  padding: var(--ec-space-2) var(--ec-space-4);
+  box-sizing: border-box;
+  text-align: center;
+}
+#headimage img { max-width: 100%; height: auto; display: block; margin-inline: auto; }
+#headimage h1 { margin: var(--ec-space-2) 0; }
+
+/* ---------- next-eclipse block (ADR-016) ---------- */
+
+/* Text left, map plate right. Built as a table rather than flex because it sits amid the
+ * archive's own idiom and must still read sensibly with no stylesheet at all. */
+#nexteclipse {
+  border-collapse: collapse;
+  margin-block: var(--ec-space-6);
+  border-top: 1px solid var(--ec-border);
+  border-bottom: 1px solid var(--ec-border);
+}
+#nexteclipse td { padding: var(--ec-space-4) var(--ec-space-2); vertical-align: middle; }
+#nexteclipse .ne-eyebrow {
+  margin: 0 0 var(--ec-space-1);
+  font-size: var(--ec-fs--1);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ec-ink-muted);
+  max-width: none;
+}
+#nexteclipse .ne-title { margin: 0; max-width: none; }
+#nexteclipse .ne-title a {
+  font-size: var(--ec-fs-3);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ec-ink);
+  text-decoration: none;
+}
+#nexteclipse .ne-title a:hover, #nexteclipse .ne-title a:focus { color: var(--ec-red); }
+#nexteclipse .ne-caption {
+  margin: var(--ec-space-2) 0 0;
+  font-size: var(--ec-fs--1);
+  line-height: 1.5;
+  color: var(--ec-ink-muted);
+  max-width: 46ch;          /* the one place a measure cap helps -- it is body copy */
+}
+#nexteclipse .ne-more { margin: var(--ec-space-3) 0 0; max-width: none; }
+#nexteclipse .ne-more a { font-size: var(--ec-fs--1); font-weight: 600; }
+#nexteclipse .ne-more + .ne-more { margin-top: var(--ec-space-1); }
+
+/* Image credit under the SVS plate. */
+#nexteclipse .ne-credit {
+  margin: var(--ec-space-2) 0 0;
+  font-size: var(--ec-fs--1);
+  max-width: none;
+  white-space: normal;
+}
+#nexteclipse .ne-credit a { color: var(--ec-ink-muted); }
+#nexteclipse .ne-credit a:hover, #nexteclipse .ne-credit a:focus { color: var(--ec-red); }
+
+/* Both plates: shrink-to-fit cells, images roughly doubled from the ADR-016 size. */
+#nexteclipse .ne-svs, #nexteclipse .ne-map { width: 1%; white-space: nowrap; }
+#nexteclipse .ne-svs { padding-right: var(--ec-space-4); }
+#nexteclipse .ne-map { text-align: right; }
+#nexteclipse .ne-svs img, #nexteclipse .ne-map img {
+  display: block;
+  width: auto;
+  height: clamp(13rem, 30vw, 19rem);
+  /* main.css sets a global img { max-width: 100% }. Inside a shrink-to-fit table cell
+   * (width: 1%) that resolves against the collapsed cell and drives the image to zero
+   * width -- it loads fine and renders at 0x160. The cell sizes itself from the image,
+   * so the image must not be constrained by the cell. */
+  max-width: none;
+}
+#nexteclipse .ne-map img { margin-left: auto; }
+
+@media (max-width: 900px) {
+  /* Two plates plus text is too much for a mid-width screen; drop the SVS visualisation
+   * first -- the archive's own plate is the one that belongs to this site. */
+  #nexteclipse .ne-svs { display: none; }
+}
+
+@media (max-width: 640px) {
+  /* Stack: the plate reads poorly squeezed beside the text at phone widths. */
+  #nexteclipse, #nexteclipse tbody, #nexteclipse tr, #nexteclipse td { display: block; }
+  #nexteclipse td { padding-block: var(--ec-space-2); }
+  #nexteclipse .ne-svs { display: block; padding-right: 0; }
+  #nexteclipse .ne-svs, #nexteclipse .ne-map { width: auto; text-align: center; }
+  #nexteclipse .ne-svs img, #nexteclipse .ne-map img {
+    margin-inline: auto;
+    height: auto;
+    width: 100%;
+    max-width: 22rem;
+  }
+  #nexteclipse .ne-caption { max-width: none; }
+}
+
+/* ---------- data tables (.datatab family ONLY -- see design-tokens.md) ---------- */
+
+table.datatab, table.datataballcenter {
+  border-collapse: collapse;
+  font-size: var(--ec-fs--1);
+  font-variant-numeric: tabular-nums;
+  margin-block: var(--ec-space-4);
+}
+table.datataballcenter { margin-inline: auto; text-align: center; }
+table.datatab thead tr td, table.datataballcenter thead tr td,
+table.datatab thead tr th, table.datataballcenter thead tr th {
+  background: var(--ec-surface);
+  font-weight: 600;
+  padding: var(--ec-space-1) var(--ec-space-2);
+  border-bottom: 1px solid var(--ec-border);
+}
+table.datatab thead tr.theading td, table.datataballcenter thead tr.theading td {
+  position: sticky;
+  top: 0;
+  background: var(--ec-ink);
+  color: #fff;
+  font-weight: 700;
+  padding: var(--ec-space-2);
+  z-index: 1;
+}
+table.datatab thead tr.subhead td, table.datataballcenter thead tr.subhead td {
+  background: var(--ec-surface);
+  font-weight: 600;
+}
+table.datatab tbody tr td, table.datataballcenter tbody tr td {
+  padding: var(--ec-space-1) var(--ec-space-2);
+  border-bottom: 1px solid var(--ec-border);
+}
+table.datatab tbody tr.odd td, table.datataballcenter tbody tr.odd td,
+table.datatab tbody tr:nth-child(even) td, table.datataballcenter tbody tr:nth-child(even) td {
+  background: var(--ec-surface);
+}
+
+/* ---------- memoriam band (ADR-004) ---------- */
+
+#memoriam {
+  max-width: var(--ec-maxw-page);
+  margin: var(--ec-space-6) auto var(--ec-space-4);
+  padding: var(--ec-space-3) var(--ec-space-4);
+  box-sizing: border-box;
+  background: var(--ec-surface);
+  border-left: 3px solid var(--ec-red);
+  font-size: var(--ec-fs--1);
+  color: var(--ec-ink-muted);
+}
+#memoriam p { margin: 0; max-width: none; }
+#memoriam strong { color: var(--ec-ink); }
+
+/* ---------- NASA footer ---------- */
+
+#nasafoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ec-space-4);
+  max-width: var(--ec-maxw-page);
+  margin-inline: auto;
+  padding: var(--ec-space-4);
+  box-sizing: border-box;
+  border-top: 1px solid var(--ec-border);
+  font-size: var(--ec-fs--1);
+}
+#nasafootplus, #nasafootlinks { flex: 1 1 16rem; }
+
+/* The #usagov rules are gone with the link itself (ADR-008). The #menu/#footmenu block
+ * above stays: #footmenu is no longer emitted, but #menu shares those selectors. */
+
+/* Footer insignia -- same SVG as the masthead, at footer scale. */
+#nasafoot #nasafootr {
+  height: 3rem;
+  width: auto;
+  flex: 0 0 auto;
+  align-self: center;
+}
+ul.smallfoot {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--ec-fs--1);
+  color: var(--ec-ink-muted);
+}
+ul.smallfoot li { margin-bottom: var(--ec-space-1); }
+
+/* print-only footer block stays off-screen */
+#pfoot { display: none; }
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+  #nasahead { justify-content: center; text-align: center; }
+  #menu ul li, #footmenu ul li, #menu2 ul li { flex: 1 1 45%; }
+  #menu ul li a, #footmenu ul li a { border-bottom: 1px solid var(--ec-border); }
+  /* Dense catalog tables scroll inside themselves instead of blowing out the page.
+     display:block sacrifices sticky headers at this width -- accepted trade-off. */
+  table.datatab, table.datataballcenter {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+}

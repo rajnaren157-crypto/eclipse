@@ -1,0 +1,29 @@
+/* NASA Eclipse Web Site -- shared head chrome (Phase-0 refresh, DRAFT pending gate R1)
+ *
+ * CONTRACTS (do not change without a decision-log entry):
+ *  - Declares the GLOBAL `path` variable that navbar.js / footer-1.js / footer.js reuse.
+ *  - Writes the same five stylesheet <link>s, same order, same media attributes.
+ *  - Depth-based ../ computation preserved verbatim (root pages over-emit ../../ and
+ *    rely on browser root-clamping; site must be served at a hostname root).
+ *
+ * NEW in the refresh: a viewport meta is written FIRST so the 1,996 template pages
+ * become mobile-scalable without editing any page (ADR-001).
+ */
+
+var path = '';
+var urldirs = document.URL.split('/');
+var urlnumdown = urldirs.length - 2;
+while (urlnumdown != 0) {
+   path = path + '../';
+   urlnumdown--;
+}
+
+/* Mobile viewport (ADR-001) -- must precede the stylesheets */
+document.write('<meta name="viewport" content="width=device-width, initial-scale=1" />');
+
+/* Stylesheets -- same five files, same order, same media attributes as always */
+document.write('<link rel="stylesheet" type="text/css" href="' + path + 'style/main.css" />');
+document.write('<link rel="stylesheet" type="text/css" media="screen" href="' + path + 'style/nasa-everyone.css" />');
+document.write('<link rel="stylesheet" type="text/css" media="screen" href="' + path + 'style/nasa-modified.css" />');
+document.write('<link rel="stylesheet" type="text/css" media="print" href="' + path + 'style/nasa-print.css" />');
+document.write('<link rel="stylesheet" type="text/css" media="handheld" href="' + path + 'style/nasa-handheld.css" />');

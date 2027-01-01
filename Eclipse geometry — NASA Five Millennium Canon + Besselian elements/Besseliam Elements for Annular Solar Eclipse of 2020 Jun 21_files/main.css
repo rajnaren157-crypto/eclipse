@@ -1,0 +1,162 @@
+/* NASA Eclipse Web Site -- main.css (Phase-0 respectful refresh, DRAFT pending gate R1)
+ *
+ * Base typography + content classes. Chrome/layout lives in nasa-modified.css.
+ * Design contract: docs/specs/design-tokens.md. Selector names are preserved from the
+ * legacy stylesheet -- 3,075 static pages reference these classes and cannot be edited.
+ */
+
+:root {
+  /* Identity -- carried over from the original site */
+  --ec-red:        #C91F16;
+  --ec-red-dark:   #A31812;
+  --ec-visited:    #8A5A00;   /* was #BB7900; darkened for WCAG AA (ADR-003) */
+  --ec-hover:      #A31812;   /* was #CC6666 (2.9:1, fails AA); darkened */
+  --ec-paper:      #FFFFFF;
+  --ec-ink:        #1A1A1A;
+  --ec-ink-muted:  #575757;
+  --ec-border:     #D8D4CE;
+  --ec-surface:    #F6F4F1;
+  --ec-blue:       #006699;   /* legacy rule/prehead blue, kept */
+
+  /* Type (ADR-002: system-first) */
+  --ec-font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                  Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ec-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Modular scale 1.125 / 16px base (legacy was 9pt) */
+  --ec-fs--1: 0.889rem;
+  --ec-fs-0:  1rem;
+  --ec-fs-1:  1.125rem;
+  --ec-fs-2:  1.266rem;
+  --ec-fs-3:  1.424rem;
+  --ec-fs-4:  1.802rem;
+
+  --ec-space-1: .25rem;  --ec-space-2: .5rem;  --ec-space-3: .75rem;
+  --ec-space-4: 1rem;    --ec-space-6: 1.5rem; --ec-space-8: 2rem;
+
+  --ec-maxw-page:  72rem;
+  --ec-maxw-prose: 70ch;
+}
+
+body {
+  background-color: var(--ec-paper);
+  color: var(--ec-ink);
+  font-family: var(--ec-font-sans);
+  font-size: var(--ec-fs-0);
+  line-height: 1.6;
+  text-align: left;
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Links -- red is the site's identity */
+a:link    { color: var(--ec-red); }
+a:visited { color: var(--ec-visited); }
+a:hover, a:active { color: var(--ec-hover); }
+a.null {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ec-ink);
+}
+a.hlink { font-size: var(--ec-fs-1); }
+
+/* Text content -- legacy class names preserved */
+p { font-size: var(--ec-fs-0); max-width: var(--ec-maxw-prose); }
+p.quote, .indentquote { text-align: left; }
+p.footnote { padding-left: var(--ec-space-8); padding-right: var(--ec-space-8); font-size: var(--ec-fs--1); }
+p.author { text-align: right; font-style: italic; max-width: none; }
+p.caption { font-size: var(--ec-fs--1); text-align: center; color: var(--ec-ink-muted); max-width: none; }
+
+/* Legacy fixed 100px indents become responsive */
+.indent, p.indent { padding-left: clamp(1rem, 8vw, 6.25rem); }
+pre.indent { padding-left: clamp(.5rem, 4vw, 3rem); }
+.indentquote { padding-left: clamp(1rem, 6vw, 3.75rem); padding-right: clamp(1rem, 6vw, 3.75rem); }
+
+.indentquote:first-letter, blockquote:first-letter, span.inttxt, .emph:first-letter {
+  float: left;
+  font-size: var(--ec-fs-4);
+}
+.quote:first-letter { font-size: var(--ec-fs-2); vertical-align: middle; }
+.emph:first-letter { font-size: var(--ec-fs-2); float: none; }
+
+/* Preformatted data (2,262 pages: Besselian elements, path tables, catalogs) */
+pre {
+  margin-left: 0;
+  font-family: var(--ec-font-mono);
+  font-size: var(--ec-fs--1);
+  line-height: 1.45;
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+span.prehead, .prehead { font-weight: normal; color: var(--ec-blue); }
+i i, .linklist a i { font-style: normal; }
+
+/* Page title block (ADR-009). h1.box is the site-wide page title on 1,979 pages and
+ * h2.box is its subtitle/byline on 1,944 of them -- usually "Fred Espenak". They are one
+ * unit, so both centre; centring the title alone would leave the byline hanging left.
+ * max-width is cleared because the generic `p`/prose cap would otherwise offset the
+ * centring on wide screens. */
+h1.box, h2.box {
+  text-align: center;
+  max-width: none;
+  margin-inline: auto;
+  /* Some title blocks carry a bare URL as one unbreakable token (the site-URL line, and
+   * a handful of pages quoting long addresses). Without this it cannot wrap and pushes
+   * the whole page wider than the viewport on phones. The overlay removes that line from
+   * the nav destinations; this keeps the remaining archive pages from overflowing. */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+h2.box { font-weight: normal; color: var(--ec-ink-muted); }
+
+/* Headings -- legacy size roles preserved, scaled up */
+h1, h2, h3, h4, h5, h6 { font-weight: bold; line-height: 1.25; }
+h1 { font-size: var(--ec-fs-4); }
+h2 { font-size: var(--ec-fs-3); }
+h3, h3 a { font-size: var(--ec-fs-2); }
+h4 { font-size: var(--ec-fs-1); }
+h5 { font-size: var(--ec-fs-0); }
+h6 { font-size: var(--ec-fs-3); font-weight: normal; display: inline; }
+
+/* Bare tables get ONLY a font-size fix -- 2,019 pages use tables for layout with
+ * border=/bgcolor= attributes; any structural reset here would wreck them.
+ * Data-table styling is scoped to .datatab in nasa-modified.css. */
+table { font-size: var(--ec-fs-0); }
+
+/* Images and rules */
+img { border: 0; max-width: 100%; height: auto; }
+hr.blue, hr#blue, hr.bluehead, hr.bluesmall, hr.bluelarge, hr.bluefoot {
+  color: var(--ec-blue);
+  background-color: var(--ec-blue);
+  width: 100%;
+  max-width: var(--ec-maxw-page);
+  border: 0;
+  height: 4px;
+  text-align: center;
+  padding: 0;
+}
+
+/* Lists -- legacy class names preserved */
+ul, ul ul ul ul { list-style-type: disc; font-size: var(--ec-fs-0); }
+ul ul, ul ul ul ul ul { list-style-type: circle; }
+ul ul ul, ul ul ul ul ul ul { list-style-type: square; }
+.eclipselist, .linklist, .emphlist, .linklistbold, .emphlistbold {
+  list-style: none;
+  font-weight: normal;
+  padding-left: 0;
+}
+.eclipselist, .linklist, .linklistbold { text-align: center; }
+.linklistbold, .emphlistbold, .eclipselist { font-weight: bold; }
+.emphlistbold { list-style-type: square; text-align: left; padding-left: 1.2em; }
+ul.emphlist ul { list-style-type: none; }
+ul.emphlist ul ul, ul.emphlist ul ul ul { list-style-type: square; }
+.emphlist, ul.emphlist ul, ul.emphlist ul ul, ul.emphlist ul ul ul {
+  display: block;
+  text-align: left;
+}
+.emphsub { list-style-type: none; }
+.linklist, h3 a { font-style: italic; font-weight: bold; }
+.ref, .ref a { font-size: var(--ec-fs--1); text-indent: 0; margin-left: 0; }
+.note, .note a { font-size: var(--ec-fs--1); margin-left: 1.1em; }
+.centerlink { text-align: center; }

@@ -1,0 +1,91 @@
+/* NASA Eclipse Web Site -- header + primary nav (Phase-0 refresh, DRAFT pending gate R1)
+ *
+ * CONTRACTS:
+ *  - Uses the GLOBAL `path` set by header.js (do not redeclare -- legacy behavior).
+ *  - Emits the same IDs/classes the CSS and highlighter.js key on:
+ *    #nasahead, #nasaheadlinks, #menu (li.one...li.five with <span>),
+ *    and OPENS #contentwrapper > #singlecolumn (closed by footer-2.js/footer.js).
+ *  - Same five nav items, same labels, same targets.
+ *
+ * CHANGES vs legacy (owner-directed, 2026-08-05 -- see ADR-007):
+ *  - #headimage banner REMOVED (image/bannerEclipse2008.jpg). The insignia is now the
+ *    only masthead mark. #headimage is no longer emitted; its CSS rules are retained
+ *    as dead-but-harmless (no page references the id in markup -- it was JS-written).
+ *  - Masthead logo is the NASA insignia, sized for HiDPI (see NASA_INSIGNIA below).
+ *  - Top links are now GSFC / GSFC Science / Eclipse Bulletins / Eclipses During <year>.
+ *  - "Eclipses During" is CLAMPED to the newest OH page that actually exists. The legacy
+ *    code computed OH/OH<currentYear>.html unconditionally, which has been a 404 on the
+ *    live site every year since 2015. Raise OH_YEAR_MAX when new OH pages ship.
+ */
+
+if (typeof path === 'undefined') { var path = ''; } /* safety if loaded without header.js */
+
+/* Masthead insignia -- the official NASA meatball, vector, resolution-independent.
+ * Source: https://www.nasa.gov/wp-content/themes/nasa/assets/images/nasa-logo.svg
+ * (the asset nasa.gov serves in its own site header), vendored 2026-08-05 as
+ * style/nasa-insignia.svg, sha256 e03e4551...9008, 6,592 bytes. Verified to contain
+ * only vector shapes -- no <script>, no <foreignObject>, no external references.
+ * Replaces the legacy 300x65 nasa-header-logo.gif lockup (ADR-007). */
+var NASA_INSIGNIA = {
+   src: path + 'style/nasa-insignia.svg',
+   alt: 'NASA',
+   width: 110,
+   height: 92
+};
+
+/* The OH_YEAR clamp and ohYear() were removed with the top-right links (ADR-011): they
+ * existed only to keep the "Eclipses During <year>" link off a nonexistent OH page.
+ * If that link ever returns, restore the clamp with it -- computing the current year
+ * unguarded is what made it a 404 every year from 2015 on. */
+
+/* Top image band (ADR-018). Full-bleed strip above the masthead: a crop of NASA's own
+ * 2017 eclipse photograph (AFRC2017-0233-009, public domain -- see
+ * assets/nasa/PROVENANCE.md). Text-free by design, so alt is empty: it is decorative
+ * chrome repeated on 1,979 pages and a description on every one of them would be noise
+ * for screen-reader users. The AAS images were not usable here -- CC BY-NC-ND forbids
+ * derivatives, and a banner crop is a derivative. */
+document.write('<div id="topbanner"><img src="' + path + 'style/banner-eclipse.jpg" alt="" /></div>');
+
+/* Skip link + NASA header */
+document.write('<div id="nasahead">');
+document.write('<a href="https://www.nasa.gov/" target="_blank" rel="noopener"><img id="nasainsignia" src="' + NASA_INSIGNIA.src + '" alt="' + NASA_INSIGNIA.alt + '" width="' + NASA_INSIGNIA.width + '" height="' + NASA_INSIGNIA.height + '" /></a>');
+/* Site title (ADR-008, resized and centred in ADR-011). With the banner image gone this
+ * is what carries the site's name, so it appears on every page rather than only the
+ * homepage. Deliberately NOT an <h1>: each page keeps its own h1 as the document
+ * heading, and a second h1 in the chrome would compete with it for screen readers
+ * and SEO. */
+document.write('<div id="sitetitle"><a href="' + path + 'eclipse.html">NASA Eclipse Data</a></div>');
+document.write('<div class="hidden"><a href="#skipping" title="Skip Navigation" accesskey="2">Skip Navigation (press 2)</a></div>');
+/* Top-right link list REMOVED (ADR-011). GSFC and GSFC Science now appear in the footer
+ * address block; SEpubs/bulletin.html stays reachable from eclipse/solar/resource, and
+ * OH/OH<year> from the homepage year lists -- verified, nothing is orphaned. */
+document.write('</div>');
+
+/* Primary navigation -- five boxes, unchanged labels/targets */
+var one = new Array("Home", "eclipse.html");
+var two = new Array("Solar Eclipses", "solar.html");
+var three = new Array("Lunar Eclipses", "lunar.html");
+var four = new Array("Transits", "transit/transit.html");
+var five = new Array("Moon Phases", "phase/phase2001gmt.html");
+/* Resources restored to the nav (ADR-010). It was only ever reachable from the bottom
+ * nav bar removed in ADR-008 -- every archive page's own link to resource.html sits
+ * inside <noscript>, so JS-enabled visitors had no route to it at all. */
+var six = new Array("Resources", "resource.html");
+document.write('<div id="menu">');
+document.write('<ul>');
+document.write('<li class="one"><a href="' + path + one[1] + '"><span>' + one[0].toUpperCase() + '</span></a></li>');
+document.write('<li class="two"><a href="' + path + two[1] + '"><span>' + two[0].toUpperCase() + '</span></a></li>');
+document.write('<li class="three"><a href="' + path + three[1] + '"><span>' + three[0].toUpperCase() + '</span></a></li>');
+document.write('<li class="four"><a href="' + path + four[1] + '"><span>' + four[0].toUpperCase() + '</span></a></li>');
+document.write('<li class="five"><a href="' + path + five[1] + '"><span>' + five[0].toUpperCase() + '</span></a></li>');
+document.write('<li class="six"><a href="' + path + six[1] + '"><span>' + six[0].toUpperCase() + '</span></a></li>');
+document.write('</ul>');
+document.write('</div>');
+
+/* Banner REMOVED (ADR-007). The 2008 eclipse banner and its #headimage wrapper are no
+ * longer written. The clear float is still required: #menu floats its list items. */
+document.write('<div class="clear"></div>');
+
+/* Content wrapper -- OPENED here, closed in footer-2.js / footer.js */
+document.write('<div id="contentwrapper">');
+document.write('<div id="singlecolumn">');
